@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自旋电子学 · Spintronics</title>
+<meta name="description" content="自旋电子学入门与技术全景：从自旋极化、巨磁电阻、隧道磁电阻，到 STT/SOT 写入、MRAM、拓扑自旋与反铁磁自旋电子学。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#05070d;
+    --bg2:#080c14;
+    --panel:rgba(16,23,36,.72);
+    --line:rgba(120,150,190,.16);
+    --line2:rgba(120,150,190,.28);
+    --text:#e6edf8;
+    --muted:#8c9cb5;
+    --dim:#5f6d84;
+    --cyan:#43e2d0;
+    --violet:#9a86ff;
+    --amber:#ffb547;
+    --rose:#ff6f91;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --serif:"Noto Serif SC","Songti SC","STSong",serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    font-weight:300;
+    line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background:
+      radial-gradient(900px 600px at 78% -8%, rgba(154,134,255,.16), transparent 60%),
+      radial-gradient(800px 500px at 12% 8%, rgba(67,226,208,.12), transparent 62%),
+      radial-gradient(700px 700px at 50% 120%, rgba(255,111,145,.08), transparent 60%);
+    pointer-events:none;z-index:0;
+  }
+  .grid-overlay{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(120,150,190,.055) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,150,190,.055) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(circle at 50% 30%,#000 40%,transparent 88%);
+    -webkit-mask-image:radial-gradient(circle at 50% 30%,#000 40%,transparent 88%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:0 28px}
+
+  /* ---------- 顶部导航 ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:linear-gradient(to bottom,rgba(5,7,13,.92),rgba(5,7,13,.55));
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-weight:700;letter-spacing:.5px;font-size:16px}
+  .spin-mark{width:22px;height:22px;border-radius:50%;border:1px solid rgba(67,226,208,.55);position:relative;flex:0 0 auto}
+  .spin-mark::after{
+    content:"";position:absolute;inset:0;border-radius:50%;
+    border-top:1.6px solid var(--cyan);border-right:1.6px solid transparent;
+    animation:spin 2.6s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  nav ul{display:flex;gap:26px;list-style:none;font-size:13.5px;color:var(--muted)}
+  nav a{color:inherit;text-decoration:none;transition:color .25s;position:relative}
+  nav a:hover{color:var(--cyan)}
+  nav a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--cyan);transition:width .3s}
+  nav a:hover::after{width:100%}
+  @media(max-width:860px){nav ul{display:none}}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:92px 0 64px;position:relative}
+  .eyebrow{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--cyan);display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  }
+  .eyebrow::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
+  h1{
+    font-family:var(--serif);font-weight:900;
+    font-size:clamp(44px,7.4vw,88px);line-height:1.02;letter-spacing:2px;
+    background:linear-gradient(120deg,#fff 12%,#cfe0f5 42%,#9a86ff 78%,#43e2d0 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:8px;
+  }
+  .h1-en{
+    font-family:var(--mono);font-size:clamp(11px,1.6vw,14px);letter-spacing:.55em;
+    text-transform:uppercase;color:var(--dim);margin-bottom:30px;
+  }
+  .lede{max-width:660px;font-size:16.5px;color:#b8c6da;font-weight:300}
+  .lede strong{color:var(--text);font-weight:500}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:52px}
+  .stat{
+    border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;
+    background:linear-gradient(160deg,rgba(20,28,44,.72),rgba(10,14,22,.5));
+  }
+  .stat b{display:block;font-family:var(--mono);font-size:22px;color:var(--cyan);font-weight:500;letter-spacing:-.5px}
+  .stat span{display:block;font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- 章节骨架 ---------- */
+  section{padding:74px 0;border-top:1px solid var(--line);position:relative}
+  .sec-head{display:flex;align-items:flex-start;gap:22px;margin-bottom:38px}
+  .sec-num{
+    font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.18em;
+    padding-top:8px;flex:0 0 auto;
+  }
+  .sec-head h2{
+    font-family:var(--serif);font-weight:700;font-size:clamp(26px,3.4vw,38px);
+    line-height:1.25;letter-spacing:.8px;
+  }
+  .sec-head p{color:var(--muted);font-size:14px;margin-top:10px;max-width:720px}
+  h3{font-family:var(--serif);font-weight:600;font-size:19px;letter-spacing:.4px;margin:0 0 10px}
+  p+p{margin-top:14px}
+
+  .cards{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+  .card{
+    border:1px solid var(--line);border-radius:16px;padding:24px;
+    background:var(--panel);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s;
+  }
+  .card:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 18px 46px -22px rgba(0,0,0,.9)}
+  .card .tag{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--dim);display:inline-block;margin-bottom:12px;
+  }
+  .card p{font-size:14.2px;color:#a9b8cd;line-height:1.8}
+  .k{color:var(--cyan);font-weight:500}
+  .k2{color:var(--violet);font-weight:500}
+
+  /* 图版 */
+  .figure{
+    border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(14,20,32,.9),rgba(8,11,18,.9));
+  }
+  .figure svg{display:block;width:100%;height:auto}
+  .figure figcaption{
+    padding:14px 20px;font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);
+    font-family:var(--mono);letter-spacing:.02em;
+  }
+
+  /* 表格 */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+  table{width:100%;border-collapse:collapse;font-size:13.6px;min-width:640px}
+  th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
+  th{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--dim);font-weight:400;background:rgba(120,150,190,.05);
+  }
+  td{color:#b3c2d6}
+  td:first-child{color:var(--text);font-weight:400}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(67,226,208,.035)}
+
+  /* 公式条 */
+  .eq{
+    font-family:var(--mono);font-size:14px;color:#cfe0f5;
+    background:rgba(67,226,208,.05);border-left:2px solid var(--cyan);
+    padding:14px 18px;border-radius:0 10px 10px 0;margin:20px 0;overflow-x:auto;white-space:nowrap;
+  }
+
+  /* 时间轴 */
+  .timeline{position:relative;margin-top:10px;padding-left:26px}
+  .timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:linear-gradient(var(--cyan),rgba(154,134,255,.4),transparent)}
+  .tl-item{position:relative;padding:0 0 26px 8px}
+  .tl-item::before{
+    content:"";position:absolute;left:-21px;top:9px;width:9px;height:9px;border-radius:50%;
+    background:var(--bg);border:1.5px solid var(--cyan);box-shadow:0 0 0 4px rgba(67,226,208,.09);
+  }
+  .tl-year{font-family:var(--mono);font-size:13px;color:var(--cyan);letter-spacing:.1em}
+  .tl-item b{display:block;color:var(--text);font-weight:500;margin:2px 0 4px;font-size:15px}
+  .tl-item p{font-size:13.8px;color:var(--muted);max-width:760px}
+
+  /* 数据条 */
+  .bar{display:grid;grid-template-columns:180px 1fr 96px;align-items:center;gap:14px;margin-bottom:12px;font-size:13.4px}
+  .bar span:first-child{color:var(--muted)}
+  .bar .track{height:7px;border-radius:99px;background:rgba(120,150,190,.12);overflow:hidden}
+  .bar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0;transition:width 1.1s cubic-bezier(.2,.9,.2,1)}
+  .bar b{font-family:var(--mono);color:var(--text);font-weight:400;text-align:right;font-size:12.5px}
+  @media(max-width:700px){.bar{grid-template-columns:1fr;gap:6px}.bar b{text-align:left}}
+
+  /* 引用 */
+  ol.refs{list-style:none;counter-reset:r;font-size:13.4px;color:var(--muted)}
+  ol.refs li{counter-increment:r;padding:11px 0 11px 34px;border-bottom:1px solid var(--line);position:relative}
+  ol.refs li::before{
+    content:"[" counter(r) "]";position:absolute;left:0;top:11px;
+    font-family:var(--mono);font-size:11.5px;color:var(--cyan);
+  }
+  ol.refs li em{font-style:italic;color:#c2d1e4}
+
+  footer{padding:56px 0 70px;border-top:1px solid var(--line);color:var(--dim);font-size:12.6px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+  /* 滚动入场 */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.spin-mark::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="grid-overlay"></div>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><span class="spin-mark"></span>自旋电子学 · Spintronics</div>
+    <nav><ul>
+      <li><a href="#spin">自旋</a></li>
+      <li><a href="#effects">磁电阻</a></li>
+      <li><a href="#switching">写入</a></li>
+      <li><a href="#devices">器件</a></li>
+      <li><a href="#materials">材料</a></li>
+      <li><a href="#frontier">前沿</a></li>
+      <li><a href="#refs">文献</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= Hero ================= -->
+  <div class="hero">
+    <div class="eyebrow">Electron Spin · Magnetoresistance · MRAM</div>
+    <h1>自旋电子学</h1>
+    <div class="h1-en">Spintronics — using the spin of the electron, not only its charge</div>
+    <p class="lede">
+      传统电子学只调度电子的<strong>电荷</strong>；自旋电子学同时利用电子的<strong>自旋</strong>自由度，
+      以磁化状态存储信息、以自旋流传输与操控信息。它把“磁性”从被动存储介质变成了可被电流直接写入、
+      以纳秒速度翻转的计算单元——从硬盘读头到嵌入式 MRAM，再到拓扑自旋与反铁磁器件，
+      构成了后摩尔时代最活跃的技术分支之一。
+    </p>
+
+    <div class="stats">
+      <div class="stat"><b>1988</b><span>巨磁电阻（GMR）被发现，2007 年诺贝尔物理学奖</span></div>
+      <div class="stat"><b>~10²–10³%</b><span>MgO 基磁性隧道结的室温隧穿磁电阻比</span></div>
+      <div class="stat"><b>&lt;1 ns</b><span>STT / SOT 磁化翻转的特征时间尺度</span></div>
+      <div class="stat"><b>~10¹⁵</b><span>MRAM 存储单元的擦写耐久次数量级</span></div>
+    </div>
+  </div>
+
+  <!-- ================= 01 自旋 ================= -->
+  <section id="spin">
+    <div class="sec-head">
+      <div class="sec-num">01 / SPIN</div>
+      <div>
+        <h2>自旋：一个内禀的量子自由度</h2>
+        <p>电子除电荷外还携带自旋角动量，其投影沿任一量子化轴只有两个本征值，这使它天然成为一个二值信息载体。</p>
+      </div>
+    </div>
+
+    <div class="cards g2">
+      <div class="card reveal">
+        <span class="tag">Quantum origin</span>
+        <h3>自旋 ½ 与两个本征态</h3>
+        <p>自旋量子数 <span class="k">s = ½</span>，沿量子化轴（通常取磁化方向）的本征值为 <span class="k">m<sub>s</sub> = ±½</span>，
+        习惯上称为“自旋向上”“自旋向下”。对应的磁矩为玻尔磁子量级 <span class="k">μ<sub>B</sub> = 9.27×10⁻²⁴ J/T</span>，
+        使自旋既可被磁场偏转，也可与局域磁化发生交换耦合。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Two-current model</span>
+        <h3>自旋极化与双电流模型</h3>
+        <p>铁磁体中，自旋向上与自旋向下两个导电通道的散射强度不同，电流因此携带净自旋角动量。
+        定义自旋极化率 <span class="k">P = (N<sub>↑</sub> − N<sub>↓</sub>)/(N<sub>↑</sub> + N<sub>↓</sub>)</span>；
+        CoFeB 等 3d 铁磁金属在工作条件下通常为 <span class="k">0.5–0.7</span>，Heusler 合金与半金属在理论上可接近 100%。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Relaxation</span>
+        <h3>自旋寿命与自旋扩散长度</h3>
+        <p>自旋信息在非磁材料中会因自旋轨道耦合与散射而弛豫。自旋扩散长度 <span class="k2">λ<sub>sf</sub></span>
+        在 Cu、Al 中可达数百纳米至微米，在 Pt、Ta 等强自旋轨道耦合金属中仅数纳米。
+        这一尺度直接决定了自旋逻辑器件能“跑多远”，也是材料选型的核心约束。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Coherence</span>
+        <h3>为何自旋比电荷“更适合”存储</h3>
+        <p>磁化状态是<em>非易失</em>的：断电后依然保持，不需要持续刷新电流。且翻转磁化只需角动量输运而非大规模电荷迁移，
+        因此写能量可以做到飞焦（fJ）量级，远低于反复充放电的电容存储。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 磁电阻 ================= -->
+  <section id="effects">
+    <div class="sec-head">
+      <div class="sec-num">02 / MAGNETORESISTANCE</div>
+      <div>
+        <h2>三大磁电阻效应：读出的物理基础</h2>
+        <p>把“磁化方向”翻译成“电阻大小”，是自旋电子学得以工程化的关键一步——所有磁传感器、硬盘读头与 MRAM 的读出都建立在这条链上。</p>
+      </div>
+    </div>
+
+    <figure class="figure reveal">
+      <svg viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GMR 自旋阀与磁性隧道结结构示意">
+        <defs>
+          <linearGradient id="gF" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#2a3a55"/><stop offset="1" stop-color="#1a2537"/>
+          </linearGradient>
+          <linearGradient id="gA" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#3a2a4d"/><stop offset="1" stop-color="#241a33"/>
+          </linearGradient>
+          <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 z" fill="#43e2d0"/>
+          </marker>
+          <marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 z" fill="#9a86ff"/>
+          </marker>
+        </defs>
+
+        <!-- 左：自旋阀 -->
+        <text x="40" y="34" fill="#8c9cb5" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2">(a) 自旋阀 / SPIN VALVE (GMR)</text>
+        <rect x="40" y="60" width="300" height="150" rx="8" fill="none" stroke="rgba(120,150,190,.28)"/>
+        <!-- 层 -->
+        <rect x="60" y="78" width="260" height="26" fill="url(#gF)" stroke="rgba(120,150,190,.35)"/>
+        <text x="190" y="96" fill="#cfe0f5" font-size="11.5" text-anchor="middle" font-family="Noto Sans SC, sans-serif">铁磁层 1（自由层）</text>
+        <path d="M64,91 L96,91" stroke="#43e2d0" stroke-width="1.6" marker-end="url(#ar)"/>
+        <rect x="60" y="110" width="260" height="24" fill="rgba(120,150,190,.1)" stroke="rgba(120,150,190,.3)"/>
+        <text x="190" y="127" fill="#a9b8cd" font-size="11.5" text-anchor="middle" font-family="Noto Sans SC, sans-serif">非磁间隔层（Cu / MgO）</text>
+        <rect x="60" y="140" width="260" height="26" fill="url(#gF)" stroke="rgba(120,150,190,.35)"/>
+        <text x="190" y="158" fill="#cfe0f5" font-size="11.5" text-anchor="middle" font-family="Noto Sans SC, sans-serif">铁磁层 2（钉扎层）</text>
+        <path d="M64,153 L96,153" stroke="#9a86ff" stroke-width="1.6" marker-end="url(#ar2)"/>
+        <rect x="60" y="172" width="260" height="24" fill="rgba(120,150,190,.08)" stroke="rgba(120,150,190,.3)"/>
+        <text x="190" y="189" fill="#8c9cb5" font-size="11" text-anchor="middle" font-family="Noto Sans SC, sans-serif">反铁磁层（IrMn，交换偏置钉扎）</text>
+        <text x="190" y="232" fill="#5f6d84" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">parallel → R low ｜ antiparallel → R high</text>
+
+        <!-- 右：MTJ -->
+        <text x="440" y="34" fill="#8c9cb5" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2">(b) 磁性隧道结 / MTJ (TMR)</text>
+        <rect x="440" y="60" width="300" height="150" rx="8" fill="none" stroke="rgba(120,150,190,.28)"/>
+        <rect x="460" y="78" width="260" height="26" fill="url(#gF)" stroke="rgba(120,150,190,.35)"/>
+        <text x="590" y="96" fill="#cfe0f5" font-size="11.5" text-anchor="middle" font-family="Noto Sans SC, sans-serif">CoFeB 自由层</text>
+        <path d="M464,91 L496,91" stroke="#43e2d0" stroke-width="1.6" marker-end="url(#ar)"/>
+        <rect x="460" y="110" width="260" height="18" fill="rgba(67,226,208,.16)" stroke="rgba(67,226,208,.45)"/>
+        <text x="590" y="123" fill="#9ff0e6" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">MgO 隧道势垒（~1 nm）</text>
+        <rect x="460" y="134" width="260" height="26" fill="url(#gA)" stroke="rgba(154,134,255,.4)"/>
+        <text x="590" y="152" fill="#dcd4ff" font-size="11.5" text-anchor="middle" font-family="Noto Sans SC, sans-serif">CoFeB / 合成反铁磁参考层</text>
+        <path d="M464,147 L496,147" stroke="#9a86ff" stroke-width="1.6" marker-end="url(#ar2)"/>
+        <rect x="460" y="166" width="260" height="30" fill="rgba(120,150,190,.08)" stroke="rgba(120,150,190,.3)"/>
+        <text x="590" y="185" fill="#8c9cb5" font-size="11" text-anchor="middle" font-family="Noto Sans SC, sans-serif">SAF（Ru 耦合）/ 反铁磁层</text>
+        <text x="590" y="232" fill="#5f6d84" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">TMR = 2P₁P₂ / (1 − P₁P₂) ｜ 读出靠隧穿电导</text>
+
+        <!-- 下：R-H 曲线 -->
+        <g transform="translate(800,70)">
+          <text x="0" y="-16" fill="#8c9cb5" font-family="JetBrains Mono, monospace" font-size="11">R–H</text>
+          <path d="M-10,150 L-10,0 M-10,150 L100,150" stroke="rgba(120,150,190,.35)" stroke-width="1"/>
+          <path d="M-10,120 L10,120 L36,44 L70,44 L96,120" fill="none" stroke="#43e2d0" stroke-width="1.8"/>
+          <text x="-16" y="46" fill="#5f6d84" font-size="10" text-anchor="end" font-family="JetBrains Mono, monospace">R↑</text>
+          <text x="-16" y="122" fill="#5f6d84" font-size="10" text-anchor="end" font-family="JetBrains Mono, monospace">R↓</text>
+          <text x="90" y="168" fill="#5f6d84" font-size="10" text-anchor="end" font-family="JetBrains Mono, monospace">H</text>
+        </g>
+      </svg>
+      <figcaption>图 1 · 左：GMR 自旋阀的三层结构，两铁磁层磁化平行时电阻低、反平行时电阻高。右：MgO 基 MTJ 与双稳态 R–H 回线，是 MRAM 存储“0/1”的物理形式。</figcaption>
+    </figure>
+
+    <div class="table-wrap reveal" style="margin-top:26px">
+      <table>
+        <thead>
+          <tr><th>效应</th><th>结构</th><th>典型数值（室温）</th><th>物理机制</th><th>代表性应用</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>各向异性磁电阻 AMR</td><td>单一铁磁体</td><td>1–3%</td><td>自旋轨道耦合导致散射各向异性</td><td>早期磁传感器、地磁罗盘</td></tr>
+          <tr><td>巨磁电阻 GMR</td><td>F / 非磁金属 / F</td><td>10–50%（含 CPP-GMR 更高）</td><td>自旋相关界面与体散射，双电流通道</td><td>硬盘读头（1997 起）、GMR 传感器</td></tr>
+          <tr><td>隧道磁电阻 TMR</td><td>F / 绝缘体 / F（MTJ）</td><td>100–600%（MgO 基）</td><td>自旋依赖的隧穿态密度与相干隧穿</td><td>MRAM、TMR 传感器、磁逻辑</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eq">TMR = (R<sub>AP</sub> − R<sub>P</sub>) / R<sub>P</sub> = 2P<sub>1</sub>P<sub>2</sub> / (1 − P<sub>1</sub>P<sub>2</sub>)　｜　Julliere 模型，P 为两电极有效自旋极化率</div>
+    <p style="color:#8c9cb5;font-size:14px">MgO(001) 势垒的对称性筛选让 Δ₁ 能带优先隧穿，室温 TMR 因此从非晶 AlO<sub>x</sub> 的 20–70% 跃升到 200–600%，这也是 2000 年代之后 MRAM 得以商用的直接原因。</p>
+  </section>
+
+  <!-- ================= 03 写入 ================= -->
+  <section id="switching">
+    <div class="sec-head">
+      <div class="sec-num">03 / SWITCHING</div>
+      <div>
+        <h2>如何翻转磁化：从磁场到自旋流</h2>
+        <p>写入方式决定了器件的能耗、速度与耐久，是过去二十年自旋电子学最核心的工程竞争点。</p>
+      </div>
+    </div>
+
+    <figure class="figure reveal">
+      <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STT 与 SOT 写入几何示意">
+        <defs>
+          <marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 z" fill="#ffb547"/>
+          </marker>
+          <marker id="ar4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 z" fill="#43e2d0"/>
+          </marker>
+        </defs>
+        <!-- STT -->
+        <text x="46" y="30" fill="#8c9cb5" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2">(a) STT · 双端器件</text>
+        <rect x="120" y="70" width="150" height="22" fill="#22304a" stroke="rgba(120,150,190,.4)"/>
+        <text x="195" y="85" fill="#cfe0f5" font-size="11" text-anchor="middle" font-family="Noto Sans SC, sans-serif">参考层（固定）</text>
+        <rect x="120" y="96" width="150" height="10" fill="rgba(67,226,208,.2)" stroke="rgba(67,226,208,.5)"/>
+        <rect x="120" y="110" width="150" height="22" fill="#22304a" stroke="rgba(120,150,190,.4)"/>
+        <text x="195" y="125" fill="#cfe0f5" font-size="11" text-anchor="middle" font-family="Noto Sans SC, sans-serif">自由层（被翻转）</text>
+        <path d="M195,58 L195,26" stroke="#ffb547" stroke-width="1.6" marker-end="url(#ar3)"/>
+        <path d="M195,152 L195,186" stroke="#ffb547" stroke-width="1.6" marker-end="url(#ar3)"/>
+        <text x="195" y="214" fill="#ffb547" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">自旋极化电流直接施加力矩</text>
+        <circle cx="252" cy="121" r="9" fill="none" stroke="#9a86ff" stroke-width="1.4"/>
+        <path d="M252,112 v18 M243,121 h18" stroke="#9a86ff" stroke-width="1.2" opacity=".7"/>
+        <text x="292" y="125" fill="#9a86ff" font-size="11" font-family="Noto Sans SC, sans-serif">∝ 电流密度</text>
+
+        <!-- SOT -->
+        <text x="520" y="30" fill="#8c9cb5" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2">(b) SOT · 三端器件</text>
+        <rect x="530" y="112" width="300" height="26" fill="#2a3a2f" stroke="rgba(67,226,208,.4)"/>
+        <text x="680" y="130" fill="#a8f0dd" font-size="11" text-anchor="middle" font-family="Noto Sans SC, sans-serif">重金属沟道（Pt / W / Ta，强自旋轨道耦合）</text>
+        <rect x="610" y="82" width="140" height="26" fill="#22304a" stroke="rgba(120,150,190,.4)"/>
+        <text x="680" y="100" fill="#cfe0f5" font-size="11" text-anchor="middle" font-family="Noto Sans SC, sans-serif">自由层（其上 MTJ）</text>
+        <path d="M534,125 L596,125" stroke="#43e2d0" stroke-width="1.6" marker-end="url(#ar4)"/>
+        <text x="680" y="164" fill="#5f6d84" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono, monospace">charge current → spin Hall current ↑</text>
+        <path d="M680,110 L680,70" stroke="#9a86ff" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <text x="694" y="66" fill="#9a86ff" font-size="10.5" font-family="JetBrains Mono, monospace">spin accumulation</text>
+        <text x="680" y="200" fill="#ffb547" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">读写路径分离 → 耐久与速度更高</text>
+        <!-- 下方图例 -->
+        <text x="60" y="270" fill="#5f6d84" font-size="10.5" font-family="JetBrains Mono, monospace">写入电流密度：STT ~10⁶–10⁷ A/cm² ｜ SOT 电荷通道 ~10⁷ A/cm²、但读写解耦</text>
+      </svg>
+      <figcaption>图 2 · STT 为两端结构，读写共用同一路径；SOT 为三端结构，重金属沟道提供自旋流注入，读写路径分离。</figcaption>
+    </figure>
+
+    <div class="cards g3" style="margin-top:26px">
+      <div class="card reveal">
+        <span class="tag">Field</span>
+        <h3>磁场写入</h3>
+        <p>最早的方式，靠字线/位线产生的奥斯特场翻转自由层。优点是无电流穿过隧道势垒，缺点是单元间串扰、能耗随尺寸缩小反而恶化，难以微缩到 20 nm 以下。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">STT</span>
+        <h3>自旋转移力矩</h3>
+        <p>极化电流穿过自由层时把角动量交给局域磁矩，直接驱动翻转。临界电流 <span class="k">J<sub>c</sub> ∝ α·M<sub>s</sub>·t/η</span>，
+        降低阻尼 α、提高自旋极化效率 η 是设计主线；读写同路径导致势垒长期受写电流应力，耐久性受限。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">SOT</span>
+        <h3>自旋轨道力矩</h3>
+        <p>电流在重金属中经自旋霍尔效应与 Rashba 效应产生横向自旋流，注入上层自由层实现翻转。读写分离使耐久可达 <span class="k">10¹² 以上</span>，
+        翻转更快（亚纳秒），但需要额外一条低阻沟道，单元面积与工艺复杂度上升。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">VCMA</span>
+        <h3>电压调控磁各向异性</h3>
+        <p>通过界面电场改变 Fe/O 轨道占据与界面各向异性，用电压<em>降低</em>翻转势垒，再由小幅电流或自旋流触发翻转，写出能耗可降到 fJ/bit 级，
+        代价是保持力（retention）与写窗口之间的折衷。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Precessional</span>
+        <h3>进动翻转与脉冲整形</h3>
+        <p>用亚纳秒量级的短脉冲（接近进动周期的一半）实现确定性翻转，避免热涨落导致的随机性。脉冲宽度与幅度整形是高速 STT-MRAM 的关键工艺窗口。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Emerging</span>
+        <h3>其它写入通道</h3>
+        <p>包括激光诱导超快退磁（THz 级）、应变调控、磁电耦合（多铁/压电衬底）与反铁磁 Néel 矢量翻转——后者理论上可达 THz 速度且几乎不产生杂散场。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 器件与产业 ================= -->
+  <section id="devices">
+    <div class="sec-head">
+      <div class="sec-num">04 / DEVICES</div>
+      <div>
+        <h2>从实验室到晶圆厂</h2>
+        <p>自旋电子学的产业化路径非常清晰：先做“读”（传感器、读头），再做“存”（MRAM），现在正在做“算”（自旋逻辑与存内计算）。</p>
+      </div>
+    </div>
+
+    <div class="cards g2">
+      <div class="card reveal">
+        <span class="tag">Read head</span>
+        <h3>硬盘读头：第一个大规模应用</h3>
+        <p>1997 年 GMR 读头量产，使硬盘面密度进入每年翻倍的阶段；2000 年代 TMR 读头进一步把信噪比推高。
+        这是自旋电子学第一次以“看不见的组件”改变整个 IT 产业。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Sensing</span>
+        <h3>磁传感器</h3>
+        <p>AMR/GMR/TMR 传感器用于电流检测、角度与位置编码、生物磁与心磁测量。TMR 因高灵敏与高线性度，
+        正在替代霍尔器件进入汽车与工业控制。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">MRAM</span>
+        <h3>磁随机存储器</h3>
+        <p>以 MTJ 为存储单元，具备非易失、纳秒写入、<span class="k">10¹⁵</span> 量级耐久、抗辐照等特性。
+        产品形态从 toggle MRAM、STT-MRAM 走向 SOT-MRAM 与 3D 堆叠，定位在 eFlash 替代、嵌入式缓存与边缘 AI 的“最后一级非易失存储”。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Compute</span>
+        <h3>自旋逻辑与存内计算</h3>
+        <p>用磁化状态同时承担存储与逻辑运算：磁逻辑门、多数门（majority gate）、以及基于 MTJ 随机性的真随机数发生器与概率比特（p-bit），
+        适合做低功耗推理与组合优化求解。</p>
+      </div>
+    </div>
+
+    <h3 style="margin:38px 0 16px">关键指标对比（工程视角）</h3>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr><th>指标</th><th>STT-MRAM（量产级）</th><th>SOT-MRAM（研发/试产）</th><th>SRAM / eFlash 参照</th></tr></thead>
+        <tbody>
+          <tr><td>写入速度</td><td>~2–10 ns</td><td>~0.3–1 ns</td><td>SRAM ~0.5 ns；eFlash ~10–100 μs</td></tr>
+          <tr><td>写入能耗</td><td>~100 fJ/bit 量级</td><td>更低（读写分离，可优化沟道）</td><td>eFlash 需高电压，能效差</td></tr>
+          <tr><td>耐久</td><td>10¹²–10¹⁵</td><td>可达 10¹²–10¹⁵（无势垒应力）</td><td>SRAM ∞；eFlash 10⁴–10⁵</td></tr>
+          <tr><td>非易失</td><td>是（10 年 @ 高温）</td><td>是</td><td>SRAM 否 / eFlash 是</td></tr>
+          <tr><td>单元结构</td><td>1T1R（两端）</td><td>2T1R / 3 端（面积较大）</td><td>6T SRAM / 1T1F</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13px;color:#5f6d84;margin-top:12px;font-family:var(--mono)">数值为公开文献与产品手册的典型量级区间，随工艺节点与阵列规模变化。</p>
+  </section>
+
+  <!-- ================= 05 材料 ================= -->
+  <section id="materials">
+    <div class="sec-head">
+      <div class="sec-num">05 / MATERIALS</div>
+      <div>
+        <h2>材料决定天花板</h2>
+        <p>自旋电子学每一次性能跃迁，几乎都对应一种新材料体系的引入。</p>
+      </div>
+    </div>
+
+    <div class="cards g3">
+      <div class="card reveal">
+        <span class="tag">3d metals</span>
+        <h3>CoFeB / Co / Fe 基合金</h3>
+        <p>MTJ 的主力电极：与 MgO 界面形成垂直磁各向异性（PMA），并可通过退火实现高自旋极化与低阻尼。
+        工程上追求“高 TMR + 低阻尼 + 高热稳定”三者兼顾。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Heusler</span>
+        <h3>Heusler 合金与半金属</h3>
+        <p>Co₂FeAl、Co₂MnSi 等理论自旋极化率接近 100%，有望把 TMR 推到 10³% 量级；
+        难点在于有序度控制与与 MgO 的晶格匹配。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">SOC</span>
+        <h3>强自旋轨道耦合金属</h3>
+        <p>Pt、β-Ta、β-W 与拓扑绝缘体（Bi₂Se₃ 等）提供自旋霍尔角与自旋流转换效率；
+        W 的自旋霍尔角可达 ~0.3，是 SOT 沟道的重要候选。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Antiferromagnet</span>
+        <h3>反铁磁材料</h3>
+        <p>IrMn、PtMn 已长期用作交换偏置层；作为<em>活性</em>存储介质时，Néel 矢量对外场不敏感、无杂散场，
+        动力学可达 THz，被视为下一代高速低功耗自旋器件的核心材料。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">2D</span>
+        <h3>二维磁体与界面工程</h3>
+        <p>CrI₃、Fe₃GeTe₂ 等二维磁体提供原子级厚度与电场可调磁性，适合研究极限尺度下的磁有序与界面自旋输运，
+        但室温稳定性与可集成性仍在攻关。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Oxide</span>
+        <h3>氧化物与势垒工程</h3>
+        <p>MgO(001) 势垒的对称性筛选是 TMR 跃升的关键；此外铁电/多铁界面（如 BaTiO₃ 与铁磁层）提供
+        电压调控磁性的路径，指向极低功耗写入门控器件。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 06 前沿 ================= -->
+  <section id="frontier">
+    <div class="sec-head">
+      <div class="sec-num">06 / FRONTIER</div>
+      <div>
+        <h2>正在发生的前沿</h2>
+        <p>这一领域的活跃度可以从“每年新效应、新器件概念”的密度看出来：从拓扑保护的自旋织构，到用反铁磁做超快存储。</p>
+      </div>
+    </div>
+
+    <div class="cards g2">
+      <div class="card reveal">
+        <span class="tag">Topology</span>
+        <h3>拓扑自旋电子学与斯格明子</h3>
+        <p>磁性斯格明子是由 Dzyaloshinskii–Moriya 相互作用稳定的纳米级拓扑磁织构，可用极低电流密度
+        （~10⁶ A/m²，比 STT 小 2–3 个量级）驱动迁移，被视为赛道存储与神经形态器件的候选信息载体。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Ultrafast</span>
+        <h3>反铁磁与 THz 自旋动力学</h3>
+        <p>反铁磁体的交换频率在 THz 量级，可实现皮秒级翻转，且几乎无杂散场、抗外磁场干扰。
+        电流诱导 Néel 矢量翻转（如 CuMnAs、Mn₃Sn）已实验实现，正推进到器件集成。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Magnonics</span>
+        <h3>自旋波与磁振子计算</h3>
+        <p>以自旋波的相位与幅度作为信息载体，可做无电荷的干涉型逻辑与卷积运算，理论上兼具低损耗与波分复用优势；
+        挑战在于波长压缩、界面损耗与室温相干性。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Probabilistic</span>
+        <h3>随机性与概率计算</h3>
+        <p>纳米磁体的热涨落本身就是天然的随机源：MTJ 可直接作为真随机数发生器、概率比特（p-bit），
+        用于贝叶斯推断、伊辛机与组合优化，是“利用噪声而非消除噪声”的典型思路。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Integration</span>
+        <h3>与 CMOS 的后道集成</h3>
+        <p>MTJ 可在 400 °C 以下的后道工序中沉积，因此能直接堆在 CMOS 之上，形成 3D 存算一体结构。
+        热预算、刻蚀损伤与良率是目前量产的主要工艺瓶颈。</p>
+      </div>
+      <div class="card reveal">
+        <span class="tag">Quantum</span>
+        <h3>与量子技术的交叉</h3>
+        <p>自旋量子比特、磁振子-超导混合系统、以及基于自旋的相干操控，正在把自旋电子学的材料与工艺积累
+        迁移到量子信息领域。</p>
+      </div>
+    </div>
+
+    <h3 style="margin:40px 0 8px">发展脉络</h3>
+    <div class="timeline">
+      <div class="tl-item reveal"><div class="tl-year">1922</div><b>Stern–Gerlach 实验</b><p>银原子束在非均匀磁场中分裂为两束，首次直接显示自旋的量子化。</p></div>
+      <div class="tl-item reveal"><div class="tl-year">1936</div><b> Mott 双电流模型</b><p>提出铁磁体中自旋向上/向下电子独立导电的图像，为后来的 GMR 解释奠基。</p></div>
+      <div class="tl-item reveal"><div class="tl-year">1975</div><b> Julliere 发现隧穿磁电阻</b><p>Fe/Ge/Co 隧道结在低温下观察到 14% 的 TMR，给出 TMR = 2P₁P₂/(1−P₁P₂) 的经典关系。</p></div>
+      <div class="tl-item reveal"><div class="tl-year">1988</div><b> 巨磁电阻被发现</b><p>Fert 与 Grünberg 分别在 Fe/Cr 多层膜与三明治结构中观测到磁场导致的巨大电阻变化，2007 年获诺贝尔物理学奖。</p></div>
+      <div class="tl-item reveal"><div class="tl-year">1996</div><b> 自旋转移力矩理论</b><p>Slonczewski 与 Berger 独立提出电流可直接翻转纳米磁体，为 STT-MRAM 铺路。</p></div>
+      <div class="tl-item reveal"><div class="tl-year">2004</div><b> MgO 基高 TMR</b><p>外延 MgO 势垒实现室温 200% 以上 TMR，磁性隧道结正式具备存储读出所需信噪比。</p></div>
+      <div class="tl-item reveal"><div class="tl-year">2011</div><b> 自旋轨道力矩翻转</b><p>Pt/Co 体系中电流诱导的 SOT 翻转被实验证实，开启三端写入器件路线。</p></div>
+      <div class="tl-item reveal"><div class="tl-year">2016 →</div><b> MRAM 进入量产与嵌入式化</b><p>从独立 STT-MRAM 产品走向 22/28 nm 嵌入式 MRAM，并在 2020 年代推进 SOT-MRAM 与 3D 堆叠。</p></div>
+    </div>
+  </section>
+
+  <!-- ================= 07 指标 ================= -->
+  <section id="metrics">
+    <div class="sec-head">
+      <div class="sec-num">07 / SCALE</div>
+      <div>
+        <h2>关键尺度一览</h2>
+        <p>理解自旋电子学，很大程度上是理解“不同物理量之间差了 orders of magnitude”这件事。</p>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="bar"><span>磁矩 μ<sub>B</sub></span><div class="track"><div class="fill" data-w="18%"></div></div><b>9.27×10⁻²⁴ J/T</b></div>
+      <div class="bar"><span>自旋扩散长度（Cu）</span><div class="track"><div class="fill" data-w="72%"></div></div><b>~0.5–1 μm</b></div>
+      <div class="bar"><span>MTJ 势垒厚度</span><div class="track"><div class="fill" data-w="14%"></div></div><b>~1 nm</b></div>
+      <div class="bar"><span>STT 临界电流密度</span><div class="track"><div class="fill" data-w="58%"></div></div><b>10⁶–10⁷ A/cm²</b></div>
+      <div class="bar"><span>SOT 驱动电流密度（斯格明子）</span><div class="track"><div class="fill" data-w="26%"></div></div><b>~10⁶ A/m²</b></div>
+      <div class="bar"><span>磁化翻转时间</span><div class="track"><div class="fill" data-w="40%"></div></div><b>0.3–10 ns</b></div>
+      <div class="bar"><span>反铁磁动力学频率</span><div class="track"><div class="fill" data-w="88%"></div></div><b>~1–10 THz</b></div>
+    </div>
+  </section>
+
+  <!-- ================= 参考文献 ================= -->
+  <section id="refs">
+    <div class="sec-head">
+      <div class="sec-num">08 / REFERENCES</div>
+      <div>
+        <h2>延伸阅读</h2>
+        <p>综述与奠基性文献，适合作为进一步深入的入口。</p>
+      </div>
+    </div>
+    <ol class="refs">
+      <li>Fert, A. <em>Nobel Lecture: Origin, development, and future of spintronics.</em> Rev. Mod. Phys. 80, 1517 (2008).</li>
+      <li>Grünberg, P. A. <em>Nobel Lecture: From spin waves to giant magnetoresistance and beyond.</em> Rev. Mod. Phys. 80, 1531 (2008).</li>
+      <li>Žutić, I., Fabian, J. & Das Sarma, S. <em>Spintronics: Fundamentals and applications.</em> Rev. Mod. Phys. 76, 323 (2004).</li>
+      <li>Ralph, D. C. & Stiles, M. D. <em>Spin transfer torques.</em> J. Magn. Magn. Mater. 320, 1190 (2008).</li>
+      <li>Brataas, A., Kent, A. D. & Ohno, H. <em>Current-induced torques in magnetic materials.</em> Nat. Mater. 11, 372 (2012).</li>
+      <li>Kent, A. D. & Worledge, D. C. <em>A new spin on magnetic memories.</em> Nat. Nanotechnol. 10, 187 (2015).</li>
+      <li>Yuasa, S. et al. <em>Giant room-temperature magnetoresistance in single-crystal Fe/MgO/Fe magnetic tunnel junctions.</em> Nat. Mater. 3, 868 (2004).</li>
+      <li>Parkin, S. S. P. et al. <em>Giant tunnelling magnetoresistance at room temperature with MgO (100) tunnel barriers.</em> Nat. Mater. 3, 862 (2004).</li>
+      <li>Miron, I. M. et al. <em>Perpendicular switching of a single ferromagnetic layer induced by in-plane current injection.</em> Nature 476, 189 (2011).</li>
+      <li>Liu, L., Lee, O. J., Gudmundsen, T. J., Ralph, D. C. & Buhrman, R. A. <em>Current-induced switching of perpendicularly magnetized magnetic layers using spin torque from the spin Hall effect.</em> Phys. Rev. Lett. 109, 096602 (2012).</li>
+      <li>Baltz, V. et al. <em>Antiferromagnetic spintronics.</em> Rev. Mod. Phys. 90, 015005 (2018).</li>
+      <li>Fert, A., Cros, V. & Sampaio, J. <em>Skyrmions on the track.</em> Nat. Nanotechnol. 8, 152 (2013).</li>
+      <li>Hirohata, A. et al. <em>Roadmap for emerging materials for spintronic device applications.</em> IEEE Trans. Magn. 51, 0800511 (2015).</li>
+      <li>Yang, S.-H. et al. <em>Spin-orbit torques: Materials, mechanisms, performances, and potential applications.</em> Prog. Mater. Sci. 118, 100761 (2021).</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>自旋电子学 · Spintronics — 一个用于课程导览与研究入门的知识页面</div>
+    <div style="font-family:var(--mono);font-size:11.5px;letter-spacing:.14em">SPIN ½ · GMR · TMR · STT · SOT · MRAM</div>
+  </div>
+</footer>
+
+<script>
+  // 滚动入场
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 4) * 60 + 'ms';
+      io.observe(el);
+    });
+  } else {
+    els.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  // 数据条动画
+  var fills = document.querySelectorAll('.fill');
+  function runBars() {
+    fills.forEach(function (f) {
+      if (f.getBoundingClientRect().top < window.innerHeight * 0.92) {
+        f.style.width = f.getAttribute('data-w');
+      }
+    });
+  }
+  setTimeout(runBars, 400);
+  window.addEventListener('scroll', runBars, { passive: true });
+</script>
+</body>
+</html>
